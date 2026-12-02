@@ -12,7 +12,6 @@ namespace NexusVideojuegoEngine.Data
 
         public GestorBD(string? customConnectionString = null)
         {
-            // IMPORTANTE: Si en SSMS tu servidor se llama .\SQLEXPRESS o distinto a localhost, cámbialo aquí:
             _connectionString = customConnectionString
                 ?? @"Server=localhost;Database=DeadSignal_DB;Integrated Security=True;TrustServerCertificate=True;";
         }
@@ -237,6 +236,54 @@ namespace NexusVideojuegoEngine.Data
             using SqlCommand cmd = new SqlCommand(sql, conn);
             cmd.Parameters.AddWithValue("@idPartida", idPartida);
             return cmd.ExecuteNonQuery() > 0;
+        }
+
+        public bool PurgarJugadorCompleto(string nombreUsuario)
+        {
+            using SqlConnection conn = new SqlConnection(_connectionString);
+            conn.Open();
+            SqlTransaction tx = conn.BeginTransaction();
+
+            try
+            {
+                string sqlBuscar = "SELECT IdJugador FROM Jugadores WHERE NombreUsuario = @nombre";
+                int idJugador;
+                using (SqlCommand cmd = new SqlCommand(sqlBuscar, conn, tx))
+                {
+                    cmd.Parameters.AddWithValue("@nombre", nombreUsuario.Trim());
+                    object? res = cmd.ExecuteScalar();
+                    if (res == null || res == DBNull.Value)
+                    {
+                        tx.Rollback();
+                        return false;
+                    }
+                    idJugador = Convert.ToInt32(res);
+                }
+
+                string[] consultasBorrado =
+                {
+                    "DELETE FROM BitacoraEventos WHERE IdPartida IN (SELECT IdPartida FROM Partidas WHERE IdJugador = @idJug)",
+                    "DELETE FROM EntidadesMapa WHERE IdPartida IN (SELECT IdPartida FROM Partidas WHERE IdJugador = @idJug)",
+                    "DELETE FROM EstadoCadete WHERE IdPartida IN (SELECT IdPartida FROM Partidas WHERE IdJugador = @idJug)",
+                    "DELETE FROM Partidas WHERE IdJugador = @idJug",
+                    "DELETE FROM Jugadores WHERE IdJugador = @idJug"
+                };
+
+                foreach (string sql in consultasBorrado)
+                {
+                    using SqlCommand cmdDel = new SqlCommand(sql, conn, tx);
+                    cmdDel.Parameters.AddWithValue("@idJug", idJugador);
+                    cmdDel.ExecuteNonQuery();
+                }
+
+                tx.Commit();
+                return true;
+            }
+            catch
+            {
+                tx.Rollback();
+                throw;
+            }
         }
 
         private void InsertarEstadoCadete(SqlConnection conn, SqlTransaction tx, int idPartida, EstadoCadeteDTO c)

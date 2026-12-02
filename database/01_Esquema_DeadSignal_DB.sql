@@ -13,7 +13,7 @@ IF OBJECT_ID('dbo.EstadoCadete', 'U') IS NOT NULL DROP TABLE dbo.EstadoCadete;
 IF OBJECT_ID('dbo.Partidas', 'U') IS NOT NULL DROP TABLE dbo.Partidas;
 IF OBJECT_ID('dbo.Jugadores', 'U') IS NOT NULL DROP TABLE dbo.Jugadores;
 GO
-
+    
 CREATE TABLE Jugadores (
     IdJugador INT IDENTITY(1,1) PRIMARY KEY,
     NombreUsuario NVARCHAR(50) NOT NULL UNIQUE,
