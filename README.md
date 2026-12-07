@@ -1,71 +1,92 @@
-# 🛰️ DEAD SIGNAL: PROTOCOLO RIG (v7.2)
-**Subtítulo:** *Operación Memoria — Supervivencia Táctica 16-Bit con Persistencia Relacional en SQL Server*
+# 🛰️ NEXUS / DEAD SIGNAL: PROTOCOLO RIG (`NexusVideojuegoEngine`)
+
+Motor y videojuego de acción táctica desarrollado en **C# (.NET / Windows Forms)** que combina simulación 3D en tercera persona, pipeline de modelos `.obj` (con estética negro obsidiana y rojo neón), gestión de cadete/partidas y persistencia relacional en **SQL Server**.
 
 > *"Cada apagón borra la memoria volátil de la estación. Sincroniza tu traje RIG contra la Bóveda Relacional para que el sistema nunca vuelva a olvidar."*
 
 ---
 
-## 📖 Sinopsis y Ambientación
-La estación orbital de minería profunda **NEXUS-09** permanece a la deriva tras el colapso de su reactor de plasma. La inteligencia artificial central (**MADRE-09**) ha sellado los mamparos de la Cubierta 09 y activado el protocolo de purga, desplegando enjambres de **Drones Cazadores y Blindados**.
-
-En el rol del **Cadete Exo**, último técnico operativo de la brigada de mantenimiento, deberás abrirte paso en una **cuadrícula táctica de 15x12** con estética retro **16-bit y filtro CRT**, utilizando cobertura física, pulsos electromagnéticos (EMP) y el respaldo de un **Rover Torreta** aliado para alcanzar la esclusa de extracción.
+## 📖 Propósito, Problema que Resuelve y Usuarios Objetivo
+- **Propósito:** Proveer una solución de simulación y combate en **C# / Windows Forms** con renderizado 3D por software, carga de mallas `.obj`, progresión del cadete y persistencia estructurada en base de datos, manteniendo una arquitectura mantenible y documentada en GitHub.
+- **Problema que resuelve:**
+  - Evita la pérdida de progreso y estado entre sesiones mediante persistencia relacional transaccional en SQL Server.
+  - Integra mallas 3D optimizadas (como `cyber_ninja.obj`) y efectos visuales consistentes sin depender de motores gráficos externos pesados.
+  - Facilita que cualquier desarrollador o evaluador comprenda, compile y continúe el proyecto gracias a la estandarización del repositorio.
+- **Usuarios objetivo:** Jugadores de pruebas del prototipo, integrantes del equipo de desarrollo y docentes/evaluadores que revisan el código, la arquitectura y la gestión del repositorio.
 
 ---
 
-## ✨ Características Principales (v7.2)
+## 👥 Integrantes y Responsabilidades
+- **[Nombre Apellido 1]:** [Ej. Motor 3D en `FormMapa2D.cs`, cámara en tercera persona, movimiento/rotación y combate]
+- **[Nombre Apellido 2]:** [Ej. Pipeline de modelos 3D (`Models3D/`, `JugadorModel3D.cs`, `ModeloObj3D.cs`, optimización en Blender)]
+- **[Nombre Apellido 3]:** [Ej. Dominio y persistencia (`Cadete.cs`, `GestorBD.cs`, `ModelosPersistencia.cs`) y formularios de menú/bóveda/reportes]
+- **[Nombre Apellido 4]:** [Ej. Documentación técnica, diagramas, planificación y estandarización del repositorio GitHub]
 
-* **Motor Gráfico 16-Bit & Monitor CRT:** Renderizado pixel-art matriz por matriz mediante GDI+ (`SmoothingMode.None`), filtro de líneas de escaneo (*scanlines*), barra de vida segmentada tipo *RIG* y animaciones en tiempo real.
-* **Inteligencia Artificial Táctica:**
-  * **Línea de Vista y Miras Láser:** Los drones fijan objetivos en línea recta a $\le 5$ celdas antes de disparar; los mamparos bloquean su visión.
-  * **Mutación por Sabotaje:** Si un dron absorbe un **Núcleo de Energía** antes que el jugador, se sobrecarga aumentando su blindaje y daño.
-  * **Aliado Autónomo:** Un Rover Torreta patrulla el perímetro inferior disparando plasma a enemigos cercanos.
-* **Narrativa Dinámica y Caja Negra SQL:** Terminal de transmisiones con efecto máquina de escribir e interceptaciones de radio en tiempo real durante el combate.
-* **Persistencia Relacional (`DeadSignal_DB`):** Elimina la pérdida de datos entre sesiones mediante guardado manual (`Tecla G`), auto-guardado en hitos clave y gestión de múltiples ranuras de partida.
+> Detalle completo en [Integrantes y roles](docs/equipo/integrantes-y-roles.md) y [Acuerdos de trabajo](docs/equipo/acuerdos-de-trabajo.md).
+
+---
+
+## ✨ Funcionalidades Principales y Estado del Proyecto
+- **Motor 3D en Tercera Persona (`FormMapa2D.cs`):** Cubierta con rejilla y líneas guía neón, sombras de contacto, ondas de choque, partículas, radar y HUD táctico en tiempo real con `deltaTime`.
+- **Pipeline de Activos 3D (`Models3D/`):** Carga de mallas `.obj` (como `cyber_ninja.obj` con flujo TRELLIS + Blender) mediante `ModeloObj3D.cs` y `JugadorModel3D.cs`, con respaldo procedural y acabado de materiales (`BlindajeCarbono`, `MetalTitanio`, `EmisivoNeon`).
+- **Combate y Habilidades:** Desplazamiento (`WASD`), dash con propulsores (`F` / `Shift`), disparo de plasma (clic izquierdo / `Espacio`), corte con guadaña (`Q` / clic derecho), lanzamiento de granadas (`3` / `G`) y oleadas de enemigos infestados.
+- **Flujo de Aplicación, Cadete y Bóveda:** Navegación entre `FormMenu.cs`, `FormRegistroCadete.cs`, `FormNarrativa.cs`, `FormBovedaMemoria.cs`, `FormReportesYDatasets.cs`, `FormSelectorEstacion.cs` y `FormMapa2D.cs`, con clases `Personaje` y `Cadete` (`XP`, `Rango`, `Inventario`).
+- **Persistencia Relacional (`GestorBD.cs`):** Acceso a datos con `Microsoft.Data.SqlClient`, consultas parametrizadas, `DataSet` y transacciones (`BeginTransaction`, `Commit`, `Rollback`) sobre `DeadSignal_DB`.
+- **Estado actual (v7.2 / v6.5 3D):** En desarrollo activo — núcleo jugable funcional, modelo `.obj` del Cyber-Ninja integrado y ajuste fino de suavizado de movimiento/rotación y limpieza de capas heredadas en curso.
 
 ---
 
 ## 🏗️ Arquitectura del Proyecto y POO
 
-El proyecto (`NexusVideojuegoEngine`) está desarrollado en **C# (.NET 8 / Windows Forms)** aplicando separación de responsabilidades:
-
-| Capa / Archivo | Responsabilidad Técnica | Conceptos Aplicados |
+| Capa / Componente | Responsabilidad Técnica | Conceptos / Tecnologías |
 | :--- | :--- | :--- |
-| **`Personaje` / `Cadete`** | Entidades base y especializadas del jugador. | **Clases, Objetos, Herencia (`:`) y Encapsulamiento** (`VidaMax` protegido). |
-| **`ModelosPersistencia.cs`** | Objetos de Transferencia de Datos (`PartidaCompletaDTO`, `EstadoCadeteDTO`, `EntidadMapaDTO`). | **Abstracción y serialización** de estado entre RAM y SQL Server. |
-| **`GestorBD.cs`** | Capa de Acceso a Datos (DAL) con `Microsoft.Data.SqlClient`. | **ADO.NET, Consultas Parametrizadas, `DataSet` y Transacciones ACID**. |
-| **`FormNarrativa.cs`** | Terminal de lore inicial y lector de auditoría histórica. | **Eventos `Timer`, `RichTextBox`** y lectura de `BitacoraEventos`. |
-| **`FormMenu.cs`** | Terminal de mando y autenticación de perfil RIG. | **Validación de entrada (`string.IsNullOrWhiteSpace`)** y registro/login SQL. |
-| **`FormBovedaMemoria.cs`** | Gestor visual de partidas guardadas (Crear, Cargar, Purgar). | **`DataGridView` enlazado a `DataSet`**, confirmación con `MessageBox`. |
-| **`FormMapa2D.cs`** | Motor de juego 2D, bucle de simulación y sincronización en vivo. | **Renderizado GDI+ 16-bit**, captura de teclado y persistencia en tiempo real. |
+| **`Personaje` / `Cadete`** | Entidades base y perfil del cadete (`XP`, `Rango`, `Inventario`). | **POO:** Clases, herencia (`:`), encapsulamiento y polimorfismo. |
+| **`Models3D/` (`ModeloObj3D`, `JugadorModel3D`, etc.)** | Carga, transformación, sombreado y respaldo de mallas 3D (`.obj` / `.mtl`). | `System.Numerics`, geometría triangular y materiales. |
+| **`FormMapa2D.cs`** | Bucle principal con `deltaTime`, cámara 3ra persona, combate, renderizado y HUD. | Windows Forms, GDI+, captura de teclado/ratón y física/colisiones. |
+| **`FormMenu`, `FormRegistroCadete`, `FormNarrativa`, `FormBovedaMemoria`, `FormReportesYDatasets`, `FormSelectorEstacion`** | Interfaz de usuario, autenticación/perfil, narrativa/bitácora, gestión de ranuras, reportes y temas/estructuras. | Windows Forms, `Timer`, `RichTextBox`, `DataGridView` y `MessageBox`. |
+| **`ModelosPersistencia.cs` / `GestorBD.cs`** | DTOs de estado y acceso a datos relacionales en SQL Server. | ADO.NET, `Microsoft.Data.SqlClient`, `DataSet` y transacciones ACID. |
 
 ---
 
-## 🗄️ Esquema Relacional en SQL Server (`DeadSignal_DB`)
+## 🗄️ Base de Datos (`DeadSignal_DB`)
+La persistencia relacional contempla tablas normalizadas y operaciones CRUD protegidas por transacciones:
+- **`Jugadores`:** Perfiles de operadores (`IdJugador`, `NombreUsuario`, `CodigoCadete`, `FechaRegistro`).
+- **`Partidas`:** Ranuras guardadas por jugador (`IdPartida`, `IdJugador`, `NombreRanura`, `SectorActual`, `TurnosJugados`).
+- **`EstadoCadete`:** Estado vital, progresión (`ExperienciaXP`, `Nivel`), posición y recursos (`CargasEMP`).
+- **`EntidadesMapa`:** Estado/entidades de la partida y estación.
+- **`BitacoraEventos`:** Registro de eventos y sincronizaciones consultable desde la aplicación.
 
-La persistencia se apoya en **5 tablas normalizadas** con integridad referencial (`ON DELETE CASCADE`) y operaciones **CRUD completas** protegidas por transacciones (`BeginTransaction`, `Commit`, `Rollback`):
-
-1. **`Jugadores`:** Perfiles de operadores RIG (`IdJugador`, `NombreUsuario`, `CodigoCadete`, `FechaRegistro`).
-2. **`Partidas`:** Ranuras de guardado por jugador (`IdPartida`, `IdJugador`, `NombreRanura`, `SectorActual`, `TurnosJugados`).
-3. **`EstadoCadete` (Relación 1:1):** Constantes vitales y coordenadas (`VidaActual`, `VidaMax`, `ExperienciaXP`, `Nivel`, `PosicionX`, `PosicionY`, `CargasEMP`).
-4. **`EntidadesMapa` (Relación 1:N):** Fotografía exacta de drones activos, núcleos de energía y posición del Rover aliado.
-5. **`BitacoraEventos` (Auditoría):** Registro cronológico de despliegues y sincronizaciones (*Caja Negra* consultable desde la interfaz).
-
----
-
-## 🎮 Controles en Cubierta
-
-| Tecla / Acción | Función Táctica |
-| :--- | :--- |
-| **`W` `A` `S` `D` / Flechas** | Desplazar al Cadete Exo por la cuadrícula 15x12 |
-| **`Espacio`** | Emitir **Pulso EMP** (daña/aturde drones en área 3x3 adyacente) |
-| **`G` / Botón `[G] GUARDAR SQL`** | Sincronizar estado vital, coordenadas y entidades en SQL Server |
-| **`ESC`** | Regresar a la Terminal de Mando |
+> Revisa detalles, scripts y diagramas en [Modelo de datos](docs/modelo-de-datos.md) y en la carpeta `database/`.
 
 ---
 
-## ⚙️ Instalación y Ejecución Local
+## 🎮 Controles Principales
+- **`W` `A` `S` `D` / Flechas:** Desplazamiento y orientación.
+- **`Clic Izquierdo` / `Espacio`:** Disparar arma de plasma.
+- **`Q` / `Clic Derecho`:** Ataque con guadaña.
+- **`3` / `G`:** Lanzar granada.
+- **`F` / `Shift`:** Activar dash con propulsores.
+- **`R`:** Recargar munición.
+- **`F2`:** Abrir selector de estación/estructuras (`FormSelectorEstacion`).
+- **`P` / `ESC`:** Pausar / liberar cursor o volver al menú según la vista.
 
-1. **Requisitos:** Visual Studio 2022 (.NET 8 Desktop Development) y SQL Server (LocalDB / SQLEXPRESS / Developer).
-2. **Base de Datos:** Ejecutar el script `/database/01_Esquema_DeadSignal_DB.sql` en **SQL Server Management Studio (SSMS)** para crear `DeadSignal_DB` y sus 5 tablas.
-3. **Cadena de Conexión:** Si tu instancia SQL no es `localhost` (por ejemplo `.\SQLEXPRESS`), ajústala en `GestorBD.cs`.
-4. **Paquete NuGet:** Verificar que `Microsoft.Data.SqlClient` esté restaurado y presionar **`F5`** para iniciar.
+---
+
+## ⚙️ Instalación, Configuración y Ejecución
+1. **Requisitos:** Visual Studio (con carga de trabajo de escritorio .NET) y SQL Server (LocalDB / SQLEXPRESS / Developer) si utilizas persistencia en BD.
+2. **Clonar y abrir:** Clona el repositorio y abre la solución (`.sln`) en **Visual Studio**.
+3. **Base de datos:** Ejecuta el script correspondiente en `database/` dentro de **SSMS** para crear `DeadSignal_DB` y sus tablas, y ajusta la cadena de conexión en `GestorBD.cs` si usas otra instancia (sin subir credenciales reales al repositorio).
+4. **Activos 3D:** Verifica que los archivos de `Models3D/` (como `cyber_ninja.obj`) estén presentes y configurados para copiarse a la salida al compilar.
+5. **Ejecutar:** Compila y presiona **`F5`** en Visual Studio.
+
+---
+
+## 📚 Documentación, Diagramas y Planificación
+- [Visión y alcance](docs/vision-y-alcance.md)
+- [Requisitos](docs/requisitos.md)
+- [Arquitectura](docs/arquitectura.md)
+- [Modelo de datos](docs/modelo-de-datos.md)
+- [Planificación](docs/planificacion/planificacion.md) · [Diagrama de Gantt](docs/planificacion/gantt/) · [Seguimiento](docs/planificacion/seguimiento.md)
+- [Diagramas](docs/diagramas/) · [Manuales](docs/manuales/)
+- [Integrantes y roles](docs/equipo/integrantes-y-roles.md) · [Acuerdos de trabajo](docs/equipo/acuerdos-de-trabajo.md)
+- [Contribuir](CONTRIBUTING.md) · [Historial de cambios](CHANGELOG.md) · [Seguridad](SECURITY.md) · [Licencia](LICENSE)
