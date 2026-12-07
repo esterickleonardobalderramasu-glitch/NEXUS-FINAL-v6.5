@@ -1,13 +1,16 @@
-# Diseño del Juego — Dead Signal: Protocolo RIG
+# Modelo de Datos Propuesto — Dead Signal / NexusVideojuegoEngine
 
-## Concepto y ambientación
-Videojuego de acción y exploración en entorno sci-fi (`NexusVideojuegoEngine`), donde el jugador controla a un cadete en sectores o estaciones modulares, enfrentando amenazas y gestionando su estado, progresión y memoria de partida.
+## Objetivo
+Definir una estructura de datos relacional y en memoria clara, normalizada y desacoplada para persistir el estado de jugadores, partidas, cadetes, entidades del mapa y eventos en SQL Server (`DeadSignal_DB` / `NexusV65DB`).
 
-## Jugabilidad y controles principales
-- **Movimiento y desplazamiento:** navegación en el mapa con `WASD` y evasión/impulso (`F` o `Shift`), con interpolación suavizada por `deltaTime`.
-- **Cámara y exploración:** vista en tercera persona con cámara suavizada y selector de estaciones/estructuras modulares.
-- **Combate y habilidades:** disparo de plasma (clic o `Espacio`), ataque con guadaña (`Q`), granadas (`3` o `G`), recarga (`R`) y gestión de cargas EMP o vida del cadete.
-- **Oleadas y entidades:** enfrentamiento contra enemigos en el sector, estructuras del entorno y lectura del radar/HUD táctico.
+## Entidades principales propuestas
+- **Jugadores:** identifica al operador/usuario, su código de cadete y su fecha de registro.
+- **Partidas:** agrupa las ranuras guardadas por jugador, el sector o estación actual y el avance/turnos jugados.
+- **EstadoCadete:** almacena vida actual y máxima, experiencia (XP), nivel, posición en el mundo y recursos/cargas EMP asociados a una partida.
+- **EntidadesMapa:** registra los elementos o enemigos activos/persistidos en el sector, su tipo, posición y estado.
+- **BitacoraEventos:** audita acciones relevantes, hitos o sucesos ocurridos durante la partida.
 
-## Flujo de pantallas y progresión
-El jugador navega desde el menú principal hacia el registro de cadete, narrativa, bóveda de memoria (crear, cargar o purgar ranuras persistidas en base de datos), reportes y el mapa principal de juego.
+## Buenas prácticas de persistencia
+- Utilizar consultas parametrizadas y transacciones (`BeginTransaction` / `Commit` / `Rollback`) desde `GestorBD.cs`.
+- Mantener la integridad referencial mediante llaves primarias y foráneas (`PK` / `FK`).
+- Evitar cadenas de conexión con credenciales reales en el código o en la documentación.
