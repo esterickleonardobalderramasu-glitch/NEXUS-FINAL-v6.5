@@ -31,6 +31,7 @@ namespace NexusVideojuegoEngine
         // MODELOS 3D MODULARES (CARPETA Models3D)
         // =====================================================================
         private ModeloObj3D _modeloJugador3D = null!;
+        private JugadorAnimado3D _jugadorAnimado3D = null!;
         private ModeloObj3D _modeloRifle3D = null!;
         private ModeloObj3D _modeloGranada3D = null!;
         private ModeloObj3D _modeloGuadana3D = null!;
@@ -315,6 +316,8 @@ namespace NexusVideojuegoEngine
 
             _modeloJugador3D = ModeloObj3D.CargarDesdeArchivo(Path.Combine(assetsDir, "jugador.obj"), Color.FromArgb(40, 46, 58), false)
                                ?? JugadorModel3D.CrearCyberNinjaSigilo();
+
+            _jugadorAnimado3D = new JugadorAnimado3D(_modeloJugador3D, alturaReferencia: 52f);
 
             _modeloRifle3D = ModeloObj3D.CargarDesdeArchivo(Path.Combine(assetsDir, "rifle.obj"), Color.FromArgb(36, 42, 52), false)
                              ?? ArsenalModel3D.CrearCarabinaBullpup();
@@ -892,6 +895,9 @@ namespace NexusVideojuegoEngine
             {
                 DispararCarabinaBullpup();
             }
+            float rapidez = MathF.Sqrt((vx * vx) + (vy * vy));
+            float factorVelocidad = Math.Clamp(rapidez / 305f, 0f, 2f);
+            _jugadorAnimado3D.Actualizar(dt, factorVelocidad, _timerDash > 0f, _timerAtaqueGuadana > 0f);
         }
 
         private void ActualizarCamaraTerceraPersona(float dt)
@@ -1471,7 +1477,7 @@ namespace NexusVideojuegoEngine
             }
 
             float bobZ = Math.Abs(MathF.Sin(_pasoAnimacion)) * 1.6f;
-            EncolarModelo3D(_modeloJugador3D, _jugadorX, _jugadorY, _jugadorZ + bobZ, _anguloMira, 0f, 0f, 1.0f, false);
+            EncolarModelo3D(_jugadorAnimado3D.Modelo, _jugadorX, _jugadorY, _jugadorZ + bobZ, _anguloMira, 0f, 0f, 1.0f, false);
 
             float cos = MathF.Cos(_anguloMira);
             float sin = MathF.Sin(_anguloMira);
